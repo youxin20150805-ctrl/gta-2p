@@ -176,7 +176,6 @@ function setupConnection() {
   });
 }
 
-// 內建合成器電台（免外部 MP3）
 let audioCtx = null;
 let radioIdx = 0;
 let radioStep = 0;
@@ -264,4 +263,4 @@ joyZone.addEventListener('touchmove', (e) => {
   if (!joyActive) return;
   updateJoy(e.changedTouches[0].clientX, e.changedTouches[0].clientY);
 });
- 
+joyZone.addEventListener('touchend', () => {

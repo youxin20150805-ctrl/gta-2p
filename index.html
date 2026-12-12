@@ -233,8 +233,9 @@ const joyZone = document.getElementById('joy-zone');
 const joyStick = document.getElementById('joy-stick');
 
 function updateJoy(touch) {
+    if (!touch) return;
     const rect = joyZone.getBoundingClientRect();
     const cx = rect.left + rect.width / 2;
     const cy = rect.top + rect.height / 2;
-    let dx = touch.clientX - cx;
+
 

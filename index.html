@@ -247,5 +247,86 @@ function tick() {
     if (hitWall(b.x, b.y, 3) || b.l <= 0) { bullets.splice(i, 1); continue; }
     if (b.o === 'op' && Math.hypot(b.x - me.x, b.y - me.y) < 18) {
       me.hp = Math.max(0, me.hp - 10);
-      bullets.splice(i, 1);
+      bullets.splice(i, 1);      if (!me.hp) { me.hp = 100; me.x = 330; me.y = 330; me.car = null; st.innerText = '徒步'; }
+      hp.innerText = me.hp;
+    }
+  }
+  if (conn && conn.open) {
+    const p = { t: 's', p: { x: me.x, y: me.y, a: me.a, hp: me.hp, car: me.car } };
+    if (host) p.cars = cars; else if (me.car !== null) p.mc = cars[me.car];
+    conn.send(p);
+  }
+}
+
+function drawP(p) {
+  if (p.car !== null) return;
+  ctx.save();
+  ctx.translate(p.x, p.y);
+  ctx.rotate(p.a);
+  ctx.fillStyle = p.c;
+  ctx.beginPath();
+  ctx.arc(0, 0, 11, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#000';
+  ctx.fillRect(4, -3, 10, 6);
+  ctx.restore();
+}
+
+function render() {
+  ctx.fillStyle = '#2c2c2c';
+  ctx.fillRect(0, 0, W, H);
+  ctx.save();
+  ctx.translate(W / 2, H / 2);
+  ctx.scale(zoom, zoom);
+  ctx.translate(-me.x, -me.y);
+  for (let x = 0; x < MAP; x += BLK) {
+    for (let y = 0; y < MAP; y += BLK) {
+      ctx.strokeStyle = '#555';
+      ctx.lineWidth = 2;
+      ctx.setLineDash([12, 12]);
+      ctx.strokeRect(x + RD / 2, y + RD / 2, BLK, BLK);
+      ctx.setLineDash([]);
+      const bx = x + RD, by = y + RD, bs = BLK - RD;
+      ctx.fillStyle = '#1a1a1a';
+      ctx.fillRect(bx + 10, by + 10, bs, bs);
+      ctx.fillStyle = '#4a5568';
+      ctx.fillRect(bx, by, bs, bs);
+      ctx.strokeStyle = '#718096';
+      ctx.lineWidth = 4;
+      ctx.strokeRect(bx + 6, by + 6, bs - 12, bs - 12);
+    }
+  }
+  for (const c of cars) {
+    ctx.save();
+    ctx.translate(c.x, c.y);
+    ctx.rotate(c.a);
+    ctx.fillStyle = c.c;
+    ctx.fillRect(-22, -12, 44, 24);
+    ctx.fillStyle = '#111';
+    ctx.fillRect(2, -9, 10, 18);
+    ctx.fillStyle = '#ffa';
+    ctx.fillRect(19, -10, 3, 5);
+    ctx.fillRect(19, 5, 3, 5);
+    ctx.restore();
+  }
+  drawP(me);
+  if (op.on) drawP(op);
+  ctx.fillStyle = '#ffeb3b';
+  for (const b of bullets) {
+    ctx.beginPath();
+    ctx.arc(b.x, b.y, 4, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
+function loop() {
+  tick();
+  render();
+  requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>
+
       

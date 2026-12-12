@@ -4,13 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>2D 街區雙人搶劫連線版</title>
-<script src="https://unpkg.com"></script>
 <style>
   * { box-sizing: border-box; user-select: none; -webkit-user-select: none; margin: 0; padding: 0; }
   body { background: #1a1a1a; color: #fff; font-family: sans-serif; overflow: hidden; touch-action: none; }
   canvas { display: block; background: #2c3e50; }
-  
-  /* 連線大廳介面 */
   #lobby {
     position: fixed; inset: 0; background: rgba(15, 20, 25, 0.95);
     display: flex; flex-direction: column; align-items: center; justify-content: center;
@@ -18,19 +15,17 @@
   }
   h1 { color: #f1c40f; margin-bottom: 10px; font-size: 24px; text-shadow: 2px 2px #000; }
   .box { background: #2c3e50; padding: 15px; border-radius: 10px; margin: 10px 0; width: 100%; max-width: 360px; }
-  input { width: 65%; padding: 10px; font-size: 16px; border-radius: 5px; border: none; text-align: center; text-transform: uppercase; }
-  button { padding: 10px 15px; font-size: 16px; font-weight: bold; border: none; border-radius: 5px; cursor: pointer; background: #27ae60; color: white; }
+  input { width: 62%; padding: 10px; font-size: 16px; border-radius: 5px; border: none; text-align: center; text-transform: uppercase; }
+  button { padding: 10px 14px; font-size: 16px; font-weight: bold; border: none; border-radius: 5px; cursor: pointer; background: #27ae60; color: white; }
   button:active { transform: scale(0.95); }
   #my-id { font-size: 26px; font-weight: bold; color: #2ecc71; letter-spacing: 3px; margin: 8px 0; }
-  .status { font-size: 14px; color: #bdc3c7; margin-top: 8px; }
-
-  /* 遊戲內 HUD 與虛擬按鍵 */
+  .status { font-size: 14px; color: #bdc3c7; margin-top: 8px; word-break: break-word; }
   #hud { position: fixed; top: 10px; left: 15px; right: 15px; display: flex; justify-content: space-between; pointer-events: none; font-size: 18px; font-weight: bold; text-shadow: 1px 1px 2px #000; }
   #controls { position: fixed; inset: 0; pointer-events: none; display: none; }
   #joy-zone { position: absolute; bottom: 20px; left: 20px; width: 130px; height: 130px; background: rgba(255,255,255,0.12); border: 2px solid rgba(255,255,255,0.3); border-radius: 50%; pointer-events: auto; }
   #joy-stick { position: absolute; top: 40px; left: 40px; width: 46px; height: 46px; background: rgba(255,255,255,0.6); border-radius: 50%; }
   .action-btns { position: absolute; bottom: 25px; right: 20px; display: flex; gap: 15px; pointer-events: auto; }
-  .btn-circle { width: 68px; height: 68px; border-radius: 50%; font-size: 16px; font-weight: bold; color: #fff; border: 2px solid rgba(255,255,255,0.4); display: flex; align-items: center; justify-content: center; }
+  .btn-circle { width: 68px; height: 68px; border-radius: 50%; font-size: 15px; font-weight: bold; color: #fff; border: 2px solid rgba(255,255,255,0.4); display: flex; align-items: center; justify-content: center; text-align: center; }
   #btn-car { background: rgba(243, 156, 18, 0.75); }
   #btn-rob { background: rgba(231, 76, 60, 0.75); }
 </style>
@@ -38,11 +33,11 @@
 <body>
 
 <div id="lobby">
-  <h1>🚓 2D 街區雙人搶劫</h1>
+  <h1>2D 街區雙人搶劫 v2</h1>
   <div class="box">
     <div>你的房間代碼（房主給對方輸入）：</div>
     <div id="my-id">產生中...</div>
-    <div class="status" id="host-status">等待連線中...</div>
+    <div class="status" id="host-status">載入連線元件中...</div>
   </div>
   <div class="box">
     <div>加入好友房間（輸入 4 碼代碼）：</div>
@@ -74,26 +69,89 @@ const canvas = document.getElementById('gameCanvas');
 const ctx = canvas.getContext('2d');
 let W = canvas.width = window.innerWidth;
 let H = canvas.height = window.innerHeight;
-window.addEventListener('resize', () => { W = canvas.width = window.innerWidth; H = canvas.height = window.innerHeight; });
+window.addEventListener('resize', () => {
+  W = canvas.width = window.innerWidth;
+  H = canvas.height = window.innerHeight;
+});
 
-// 產生 4 碼短 ID 方便平板與手機輸入
 const shortId = Math.random().toString(36).substring(2, 6).toUpperCase();
-const peer = new Peer('GTA2D-' + shortId);
+let peer = null;
 let conn = null;
 let isHost = true;
 let gameStarted = false;
 
-peer.on('open', () => { document.getElementById('my-id').innerText = shortId; });
-peer.on('connection', (c) => {
-  conn = c; isHost = true;
-  setupConnection();
-});
+const cdnList = [
+  ['https://jsdelivr.net', '/npm/peerjs@1.5.4/dist/peerjs.min.js'].join(''),
+  ['https://cloudflare.com', '/ajax/libs/peerjs/1.5.4/peerjs.min.js'].join('')
+];
+
+function loadScript(src) {
+  return new Promise((resolve, reject) => {
+    const s = document.createElement('script');
+    s.src = src;
+    s.onload = resolve;
+    s.onerror = reject;
+    document.head.appendChild(s);
+  });
+}
+
+async function initPeer() {
+  const hostStatus = document.getElementById('host-status');
+  for (const url of cdnList) {
+    try {
+      await loadScript(url);
+      if (typeof Peer !== 'undefined') break;
+    } catch (e) {}
+  }
+
+  if (typeof Peer === 'undefined') {
+    document.getElementById('my-id').innerText = '載入失敗';
+    hostStatus.innerText = '無法載入 PeerJS，請改開 GitHub Pages 網址並檢查網路';
+    return;
+  }
+
+  hostStatus.innerText = '向配對伺服器申請代碼中...';
+  peer = new Peer('GTA2D-' + shortId, {
+    config: {
+      iceServers: [
+        { urls: 'stun:https://google.com' },
+        { urls: 'stun:https://google.com' }
+      ]
+    }
+  });
+
+  peer.on('open', () => {
+    document.getElementById('my-id').innerText = shortId;
+    hostStatus.innerText = '代碼就緒，等待另一台加入...';
+  });
+
+  peer.on('connection', (c) => {
+    conn = c;
+    isHost = true;
+    setupConnection();
+  });
+
+  peer.on('error', (err) => {
+    hostStatus.innerText = '錯誤：' + err.type;
+    document.getElementById('join-status').innerText = '錯誤：' + err.type;
+  });
+}
+
+initPeer();
 
 function joinGame() {
+  const joinStatus = document.getElementById('join-status');
+  if (!peer || !peer.id) {
+    joinStatus.innerText = '還沒拿到代碼，等上面變綠字再按';
+    return;
+  }
   const target = document.getElementById('join-id').value.trim().toUpperCase();
-  if (target.length !== 4) return;
-  document.getElementById('join-status').innerText = '連線中...';
-  conn = peer.connect('GTA2D-' + target);
+  if (target.length !== 4) {
+    joinStatus.innerText = '請輸入完整 4 碼';
+    return;
+  }
+  joinStatus.innerText = '連線到 ' + target + ' 中...';
+  conn = peer.connect('GTA2D-' + target, { reliable: true });
   isHost = false;
   setupConnection();
 }
@@ -112,9 +170,14 @@ function setupConnection() {
       state = data;
     }
   });
+  conn.on('close', () => {
+    document.getElementById('lobby').style.display = 'flex';
+    document.getElementById('controls').style.display = 'none';
+    document.getElementById('host-status').innerText = '連線已中斷，請重新整理';
+    gameStarted = false;
+  });
 }
 
-// 遊戲世界狀態（地圖大小 1600x1600）
 const MAP_SIZE = 1600;
 let state = {
   p1: { x: 400, y: 400, angle: 0, money: 0, inCar: -1, color: '#3498db' },
@@ -134,7 +197,6 @@ let state = {
 let localInput = { dx: 0, dy: 0, carBtn: false, robBtn: false };
 let remoteInput = { dx: 0, dy: 0, carBtn: false, robBtn: false };
 
-// 虛擬搖桿控制
 const joyZone = document.getElementById('joy-zone');
 const joyStick = document.getElementById('joy-stick');
 let joyActive = false, joyOrigin = { x: 0, y: 0 };
@@ -154,7 +216,7 @@ joyZone.addEventListener('touchmove', (e) => {
 });
 joyZone.addEventListener('touchend', () => {
   joyActive = false;
-  joyStick.style.transform = `translate(0px, 0px)`;
+  joyStick.style.transform = 'translate(0px, 0px)';
   localInput.dx = 0; localInput.dy = 0;
 });
 
@@ -171,7 +233,6 @@ document.getElementById('btn-car').addEventListener('touchstart', (e) => { e.pre
 document.getElementById('btn-rob').addEventListener('touchstart', (e) => { e.preventDefault(); localInput.robBtn = true; });
 
 function updatePlayer(p, pIndex, input) {
-  // 上下車切換
   if (input.carBtn) {
     input.carBtn = false;
     if (p.inCar !== -1) {
@@ -188,12 +249,11 @@ function updatePlayer(p, pIndex, input) {
     }
   }
 
-  // 搶劫與射擊
   if (input.robBtn) {
     input.robBtn = false;
     let robbed = false;
     state.banks.forEach(b => {
-      if (b.cash > 0 && Math.hypot(p.x - (b.x + b.w/2), p.y - (b.y + b.h/2)) < 120) {
+      if (b.cash > 0 && Math.hypot(p.x - (b.x + b.w / 2), p.y - (b.y + b.h / 2)) < 120) {
         p.money += b.cash;
         b.cash = 0;
         robbed = true;
@@ -205,7 +265,6 @@ function updatePlayer(p, pIndex, input) {
     }
   }
 
-  // 移動邏輯
   if (p.inCar !== -1) {
     const c = state.cars[p.inCar];
     if (Math.hypot(input.dx, input.dy) > 0.1) {
@@ -219,60 +278,3 @@ function updatePlayer(p, pIndex, input) {
     p.x = c.x; p.y = c.y; p.angle = c.angle;
   } else {
     if (Math.hypot(input.dx, input.dy) > 0.1) {
-      p.angle = Math.atan2(input.dy, input.dx);
-      p.x = Math.max(20, Math.min(MAP_SIZE - 20, p.x + input.dx * 4.5));
-      p.y = Math.max(20, Math.min(MAP_SIZE - 20, p.y + input.dy * 4.5));
-    }
-  }
-}
-
-function gameLoop() {
-  if (!gameStarted) return;
-
-  if (isHost) {
-    updatePlayer(state.p1, 1, localInput);
-    updatePlayer(state.p2, 2, remoteInput);
-    remoteInput.carBtn = false; remoteInput.robBtn = false;
-
-    // 子彈更新與搶錢判定
-    state.bullets.forEach((b, i) => {
-      b.x += b.vx; b.y += b.vy; b.life--;
-      const target = b.owner === 1 ? state.p2 : state.p1;
-      const shooter = b.owner === 1 ? state.p1 : state.p2;
-      if (Math.hypot(b.x - target.x, b.y - target.y) < 25 && target.money > 0) {
-        const steal = Math.min(200, target.money);
-        target.money -= steal;
-        shooter.money += steal;
-        b.life = 0;
-      }
-    });
-    state.bullets = state.bullets.filter(b => b.life > 0);
-    if (conn && conn.open) conn.send(state);
-  } else {
-    if (conn && conn.open) {
-      conn.send(localInput);
-      localInput.carBtn = false; localInput.robBtn = false;
-    }
-  }
-
-  render();
-  requestAnimationFrame(gameLoop);
-}
-
-function render() {
-  document.getElementById('score-p1').innerText = `P1 (藍): $${state.p1.money}`;
-  document.getElementById('score-p2').innerText = `P2 (紅): $${state.p2.money}`;
-
-  const me = isHost ? state.p1 : state.p2;
-  const camX = me.x - W / 2;
-  const camY = me.y - H / 2;
-
-  ctx.clearRect(0, 0, W, H);
-  ctx.save();
-  ctx.translate(-camX, -camY);
-
-  // 繪製街區道路網格
-  ctx.fillStyle = '#34495e'
-  
-
-      

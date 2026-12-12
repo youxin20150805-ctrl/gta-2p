@@ -3,39 +3,40 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>2D 街區雙人搶劫連線版</title>
+<title>2D 街區雙人搶劫 v4</title>
 <style>
   * { box-sizing: border-box; user-select: none; -webkit-user-select: none; margin: 0; padding: 0; }
-  body { background: #1a1a1a; color: #fff; font-family: sans-serif; overflow: hidden; touch-action: none; }
-  canvas { display: block; background: #2c3e50; }
+  body { background: #14181f; color: #fff; font-family: sans-serif; overflow: hidden; touch-action: none; }
+  canvas { display: block; background: #26323f; }
   #lobby {
-    position: fixed; inset: 0; background: rgba(15, 20, 25, 0.95);
+    position: fixed; inset: 0; background: rgba(12, 16, 22, 0.96);
     display: flex; flex-direction: column; align-items: center; justify-content: center;
     z-index: 100; padding: 20px; text-align: center;
   }
-  h1 { color: #f1c40f; margin-bottom: 10px; font-size: 24px; text-shadow: 2px 2px #000; }
-  .box { background: #2c3e50; padding: 15px; border-radius: 10px; margin: 10px 0; width: 100%; max-width: 360px; }
-  input { width: 62%; padding: 10px; font-size: 16px; border-radius: 5px; border: none; text-align: center; text-transform: uppercase; }
-  button { padding: 10px 14px; font-size: 16px; font-weight: bold; border: none; border-radius: 5px; cursor: pointer; background: #27ae60; color: white; }
-  button:active { transform: scale(0.95); }
-  #my-id { font-size: 26px; font-weight: bold; color: #2ecc71; letter-spacing: 3px; margin: 8px 0; }
-  .status { font-size: 14px; color: #bdc3c7; margin-top: 8px; word-break: break-word; }
-  #hud { position: fixed; top: 10px; left: 15px; right: 15px; display: flex; justify-content: space-between; pointer-events: none; font-size: 18px; font-weight: bold; text-shadow: 1px 1px 2px #000; }
+  h1 { color: #f1c40f; margin-bottom: 10px; font-size: 24px; }
+  .box { background: #23303d; padding: 14px; border-radius: 10px; margin: 8px 0; width: 100%; max-width: 360px; }
+  input { width: 60%; padding: 10px; font-size: 16px; border-radius: 6px; border: none; text-align: center; text-transform: uppercase; }
+  button { padding: 10px 14px; font-size: 16px; font-weight: bold; border: none; border-radius: 6px; cursor: pointer; background: #27ae60; color: #fff; }
+  #my-id { font-size: 26px; font-weight: bold; color: #2ecc71; letter-spacing: 3px; margin: 6px 0; }
+  .status { font-size: 13px; color: #bdc3c7; margin-top: 6px; word-break: break-word; }
+  #hud { position: fixed; top: 10px; left: 12px; right: 12px; display: flex; justify-content: space-between; gap: 8px; pointer-events: none; font-size: 15px; font-weight: bold; text-shadow: 1px 1px 2px #000; }
+  #radio-banner { position: fixed; top: 38px; left: 50%; transform: translateX(-50%); background: rgba(0,0,0,0.6); padding: 4px 12px; border-radius: 999px; font-size: 13px; color: #f1c40f; pointer-events: none; display: none; }
   #controls { position: fixed; inset: 0; pointer-events: none; display: none; }
   #joy-zone { position: absolute; bottom: 20px; left: 20px; width: 130px; height: 130px; background: rgba(255,255,255,0.12); border: 2px solid rgba(255,255,255,0.3); border-radius: 50%; pointer-events: auto; }
-  #joy-stick { position: absolute; top: 40px; left: 40px; width: 46px; height: 46px; background: rgba(255,255,255,0.6); border-radius: 50%; }
-  .action-btns { position: absolute; bottom: 25px; right: 20px; display: flex; gap: 15px; pointer-events: auto; }
-  .btn-circle { width: 68px; height: 68px; border-radius: 50%; font-size: 15px; font-weight: bold; color: #fff; border: 2px solid rgba(255,255,255,0.4); display: flex; align-items: center; justify-content: center; text-align: center; }
-  #btn-car { background: rgba(243, 156, 18, 0.75); }
-  #btn-rob { background: rgba(231, 76, 60, 0.75); }
+  #joy-stick { position: absolute; top: 40px; left: 40px; width: 46px; height: 46px; background: rgba(255,255,255,0.65); border-radius: 50%; }
+  .action-btns { position: absolute; bottom: 22px; right: 16px; display: flex; gap: 10px; pointer-events: auto; align-items: flex-end; }
+  .btn-circle { width: 64px; height: 64px; border-radius: 50%; font-size: 13px; font-weight: bold; color: #fff; border: 2px solid rgba(255,255,255,0.4); display: flex; align-items: center; justify-content: center; text-align: center; }
+  #btn-radio { background: rgba(52, 152, 219, 0.8); width: 56px; height: 56px; }
+  #btn-car { background: rgba(243, 156, 18, 0.8); }
+  #btn-rob { background: rgba(231, 76, 60, 0.8); }
 </style>
 </head>
 <body>
 
 <div id="lobby">
-  <h1>2D 街區雙人搶劫 v3</h1>
+  <h1>2D 街區雙人搶劫 v4</h1>
   <div class="box">
-    <div>你的房間代碼（房主給對方輸入）：</div>
+    <div>你的房間代碼（小米平板當房主）：</div>
     <div id="my-id">產生中...</div>
     <div class="status" id="host-status">載入連線元件中...</div>
   </div>
@@ -53,12 +54,14 @@
   <div id="score-p1" style="color:#3498db;">P1 (藍): $0</div>
   <div id="score-p2" style="color:#e74c3c;">P2 (紅): $0</div>
 </div>
+<div id="radio-banner">FM 關</div>
 
 <canvas id="gameCanvas"></canvas>
 
 <div id="controls">
   <div id="joy-zone"><div id="joy-stick"></div></div>
   <div class="action-btns">
+    <div class="btn-circle" id="btn-radio">電台</div>
     <div class="btn-circle" id="btn-car">上/下車</div>
     <div class="btn-circle" id="btn-rob">搶劫/射擊</div>
   </div>
@@ -103,13 +106,11 @@ async function initPeer() {
       if (typeof Peer !== 'undefined') break;
     } catch (e) {}
   }
-
   if (typeof Peer === 'undefined') {
     document.getElementById('my-id').innerText = '載入失敗';
-    hostStatus.innerText = '無法載入 PeerJS，請確認網路並開 github.io 網址';
+    hostStatus.innerText = '無法載入 PeerJS，請開 github.io 網址';
     return;
   }
-
   hostStatus.innerText = '向配對伺服器申請代碼中...';
   peer = new Peer('GTA2D-' + shortId, {
     config: {
@@ -119,27 +120,24 @@ async function initPeer() {
       ]
     }
   });
-
   peer.on('open', () => {
     document.getElementById('my-id').innerText = shortId;
     hostStatus.innerText = '代碼就緒，等待另一台加入...';
   });
-
   peer.on('connection', (c) => {
     conn = c;
     isHost = true;
     setupConnection();
   });
-
   peer.on('error', (err) => {
     hostStatus.innerText = '錯誤：' + err.type;
     document.getElementById('join-status').innerText = '錯誤：' + err.type;
   });
 }
-
 initPeer();
 
 function joinGame() {
+  initAudio();
   const joinStatus = document.getElementById('join-status');
   if (!peer || !peer.id) {
     joinStatus.innerText = '還沒拿到代碼，等上面變綠字再按';
@@ -158,24 +156,75 @@ function joinGame() {
 
 function setupConnection() {
   conn.on('open', () => {
+    initAudio();
     document.getElementById('lobby').style.display = 'none';
     document.getElementById('controls').style.display = 'block';
+    document.getElementById('radio-banner').style.display = 'block';
     gameStarted = true;
     requestAnimationFrame(gameLoop);
   });
   conn.on('data', (data) => {
-    if (isHost) {
-      remoteInput = data;
-    } else {
-      state = data;
-    }
+    if (isHost) remoteInput = data;
+    else state = data;
   });
   conn.on('close', () => {
     document.getElementById('lobby').style.display = 'flex';
     document.getElementById('controls').style.display = 'none';
+    document.getElementById('radio-banner').style.display = 'none';
     document.getElementById('host-status').innerText = '連線已中斷，請重新整理';
     gameStarted = false;
   });
+}
+
+// 內建合成器電台（免外部 MP3）
+let audioCtx = null;
+let radioIdx = 0;
+let radioStep = 0;
+let radioTimer = null;
+const stations = [
+  { name: 'FM 關', tempo: 0, wave: 'sine', notes: [] },
+  { name: '88.5 霓虹夜飆', tempo: 240, wave: 'sawtooth', notes: [220, 261.6, 329.6, 293.7, 220, 329.6, 392, 329.6] },
+  { name: '94.3 街頭低音', tempo: 280, wave: 'triangle', notes: [110, 110, 130.8, 98, 110, 146.8, 130.8, 98] },
+  { name: '101.9 逃亡混戰', tempo: 175, wave: 'square', notes: [164.8, 164.8, 196, 220, 164.8, 246.9, 220, 196] }
+];
+
+function initAudio() {
+  if (!audioCtx) {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (Ctx) audioCtx = new Ctx();
+  }
+  if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+}
+
+function playTone(freq, dur, type, vol) {
+  if (!audioCtx || freq <= 0) return;
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.type = type;
+  osc.frequency.value = freq;
+  gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+  gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+  osc.connect(gain);
+  gain.connect(audioCtx.destination);
+  osc.start();
+  osc.stop(audioCtx.currentTime + dur);
+}
+
+function setRadio(idx) {
+  radioIdx = idx % stations.length;
+  const st = stations[radioIdx];
+  document.getElementById('radio-banner').innerText = st.name;
+  if (radioTimer) clearInterval(radioTimer);
+  radioTimer = null;
+  if (st.tempo > 0) {
+    radioStep = 0;
+    radioTimer = setInterval(() => {
+      if (!gameStarted) return;
+      const n = st.notes[radioStep % st.notes.length];
+      playTone(n, st.tempo / 1100, st.wave, 0.045);
+      radioStep++;
+    }, st.tempo);
+  }
 }
 
 const MAP_SIZE = 1600;
@@ -203,6 +252,7 @@ let joyActive = false, joyOrigin = { x: 0, y: 0 };
 
 joyZone.addEventListener('touchstart', (e) => {
   e.preventDefault();
+  initAudio();
   const t = e.changedTouches[0];
   const rect = joyZone.getBoundingClientRect();
   joyOrigin = { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
@@ -214,68 +264,4 @@ joyZone.addEventListener('touchmove', (e) => {
   if (!joyActive) return;
   updateJoy(e.changedTouches[0].clientX, e.changedTouches[0].clientY);
 });
-joyZone.addEventListener('touchend', () => {
-  joyActive = false;
-  joyStick.style.transform = 'translate(0px, 0px)';
-  localInput.dx = 0; localInput.dy = 0;
-});
-
-function updateJoy(cx, cy) {
-  let dx = cx - joyOrigin.x, dy = cy - joyOrigin.y;
-  const dist = Math.hypot(dx, dy);
-  const max = 42;
-  if (dist > max) { dx = (dx / dist) * max; dy = (dy / dist) * max; }
-  joyStick.style.transform = `translate(${dx}px, ${dy}px)`;
-  localInput.dx = dx / max; localInput.dy = dy / max;
-}
-
-document.getElementById('btn-car').addEventListener('touchstart', (e) => { e.preventDefault(); localInput.carBtn = true; });
-document.getElementById('btn-rob').addEventListener('touchstart', (e) => { e.preventDefault(); localInput.robBtn = true; });
-
-function updatePlayer(p, pIndex, input) {
-  if (input.carBtn) {
-    input.carBtn = false;
-    if (p.inCar !== -1) {
-      state.cars[p.inCar].driver = -1;
-      p.x += 45;
-      p.inCar = -1;
-    } else {
-      state.cars.forEach((c, idx) => {
-        if (c.driver === -1 && Math.hypot(p.x - c.x, p.y - c.y) < 60) {
-          c.driver = pIndex;
-          p.inCar = idx;
-        }
-      });
-    }
-  }
-
-  if (input.robBtn) {
-    input.robBtn = false;
-    let robbed = false;
-    state.banks.forEach(b => {
-      if (b.cash > 0 && Math.hypot(p.x - (b.x + b.w / 2), p.y - (b.y + b.h / 2)) < 120) {
-        p.money += b.cash;
-        b.cash = 0;
-        robbed = true;
-        setTimeout(() => { b.cash = b.name === '中央銀行' ? 1500 : 500; }, 10000);
-      }
-    });
-    if (!robbed) {
-      state.bullets.push({ x: p.x, y: p.y, vx: Math.cos(p.angle) * 12, vy: Math.sin(p.angle) * 12, owner: pIndex, life: 40 });
-    }
-  }
-
-  if (p.inCar !== -1) {
-    const c = state.cars[p.inCar];
-    if (Math.hypot(input.dx, input.dy) > 0.1) {
-      c.angle = Math.atan2(input.dy, input.dx);
-      c.speed = Math.min(c.speed + 0.4, 9);
-    } else {
-      c.speed *= 0.92;
-    }
-    c.x = Math.max(30, Math.min(MAP_SIZE - 30, c.x + Math.cos(c.angle) * c.speed));
-    c.y = Math.max(30, Math.min(MAP_SIZE - 30, c.y + Math.sin(c.angle) * c.speed));
-    p.x = c.x; p.y = c.y; p.angle = c.angle;
-  } else {
-    if (Math.hypot(input.dx, input.dy) > 0.1) {
-      p.angle = Math.atan2(input.dy, input.dx);
+ 

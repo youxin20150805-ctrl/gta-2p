@@ -33,7 +33,7 @@
 <body>
 
 <div id="lobby">
-  <h1>2D 街區雙人搶劫 v2</h1>
+  <h1>2D 街區雙人搶劫 v3</h1>
   <div class="box">
     <div>你的房間代碼（房主給對方輸入）：</div>
     <div id="my-id">產生中...</div>
@@ -81,8 +81,8 @@ let isHost = true;
 let gameStarted = false;
 
 const cdnList = [
-  ['https://jsdelivr.net', '/npm/peerjs@1.5.4/dist/peerjs.min.js'].join(''),
-  ['https://cloudflare.com', '/ajax/libs/peerjs/1.5.4/peerjs.min.js'].join('')
+  'https://jsdelivr.net',
+  'https://cloudflare.com'
 ];
 
 function loadScript(src) {
@@ -106,7 +106,7 @@ async function initPeer() {
 
   if (typeof Peer === 'undefined') {
     document.getElementById('my-id').innerText = '載入失敗';
-    hostStatus.innerText = '無法載入 PeerJS，請改開 GitHub Pages 網址並檢查網路';
+    hostStatus.innerText = '無法載入 PeerJS，請確認網路並開 github.io 網址';
     return;
   }
 
@@ -278,3 +278,4 @@ function updatePlayer(p, pIndex, input) {
     p.x = c.x; p.y = c.y; p.angle = c.angle;
   } else {
     if (Math.hypot(input.dx, input.dy) > 0.1) {
+      p.angle = Math.atan2(input.dy, input.dx);

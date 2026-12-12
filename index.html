@@ -2,332 +2,277 @@
 <html lang="zh-TW">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>GTA 2D 雙人安卓連線版</title>
-<script src="https://jsdelivr.net"></script>https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js
-  
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>2D 街區雙人搶劫連線版</title>
+<script src="https://unpkg.com"></script>
 <style>
-*{box-sizing:border-box;user-select:none;-webkit-user-select:none;margin:0;padding:0}
-body{background:#111;color:#fff;font-family:sans-serif;overflow:hidden;touch-action:none}
-#setup{position:fixed;inset:0;background:#1a1a1a;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;overflow-y:auto}
-h1{color:#fc0;margin-bottom:10px;font-size:21px;text-align:center}
-.card{background:#2a2a2a;padding:12px;border-radius:10px;width:100%;max-width:390px;margin-bottom:10px}
-.row{display:flex;gap:8px;margin-top:8px}
-.dev{flex:1;padding:10px;background:#444;color:#fff;border:2px solid transparent;border-radius:8px}
-.dev.on{border-color:#fc0;background:#540}
-.btn{background:#fc0;color:#000;border:0;padding:11px;font-size:15px;font-weight:700;border-radius:8px;width:100%;margin-top:8px}
-.blue{background:#0af;color:#fff}
-.green{background:#2ecc71;color:#000}
-input{width:100%;padding:10px;font-size:18px;border-radius:8px;border:2px solid #555;background:#000;color:#0f0;text-align:center;margin-top:8px;text-transform:uppercase}
-#code{font-size:25px;color:#0f0;font-weight:700;text-align:center;letter-spacing:3px;margin:6px 0}
-.hint{font-size:12px;color:#bbb;margin-top:6px;line-height:1.4}
-canvas{display:block;width:100vw;height:100vh}
-#hud{position:fixed;top:10px;left:10px;right:10px;display:none;justify-content:space-between;gap:8px;pointer-events:none;font-weight:700;font-size:14px}
-.box{background:rgba(0,0,0,.65);padding:6px 10px;border-radius:6px;border:1px solid #444}
-#ctrls{display:none}
-#joy{position:fixed;bottom:22px;left:34px;width:128px;height:128px;background:rgba(255,255,255,.15);border-radius:50%;border:2px solid rgba(255,255,255,.3)}
-#stick{position:absolute;top:39px;left:39px;width:50px;height:50px;background:rgba(255,204,0,.85);border-radius:50%}
-#acts{position:fixed;bottom:25px;right:25px;display:flex;gap:14px}
-.act{width:68px;height:68px;border-radius:50%;border:3px solid #fff;font-weight:700;font-size:14px;color:#fff;display:flex;align-items:center;justify-content:center}
-#carBtn{background:rgba(0,170,255,.75)}
-#shootBtn{background:rgba(255,50,50,.75)}
+  * { box-sizing: border-box; user-select: none; -webkit-user-select: none; margin: 0; padding: 0; }
+  body { background: #1a1a1a; color: #fff; font-family: sans-serif; overflow: hidden; touch-action: none; }
+  canvas { display: block; background: #2c3e50; }
+  
+  /* 連線大廳介面 */
+  #lobby {
+    position: fixed; inset: 0; background: rgba(15, 20, 25, 0.95);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    z-index: 100; padding: 20px; text-align: center;
+  }
+  h1 { color: #f1c40f; margin-bottom: 10px; font-size: 24px; text-shadow: 2px 2px #000; }
+  .box { background: #2c3e50; padding: 15px; border-radius: 10px; margin: 10px 0; width: 100%; max-width: 360px; }
+  input { width: 65%; padding: 10px; font-size: 16px; border-radius: 5px; border: none; text-align: center; text-transform: uppercase; }
+  button { padding: 10px 15px; font-size: 16px; font-weight: bold; border: none; border-radius: 5px; cursor: pointer; background: #27ae60; color: white; }
+  button:active { transform: scale(0.95); }
+  #my-id { font-size: 26px; font-weight: bold; color: #2ecc71; letter-spacing: 3px; margin: 8px 0; }
+  .status { font-size: 14px; color: #bdc3c7; margin-top: 8px; }
+
+  /* 遊戲內 HUD 與虛擬按鍵 */
+  #hud { position: fixed; top: 10px; left: 15px; right: 15px; display: flex; justify-content: space-between; pointer-events: none; font-size: 18px; font-weight: bold; text-shadow: 1px 1px 2px #000; }
+  #controls { position: fixed; inset: 0; pointer-events: none; display: none; }
+  #joy-zone { position: absolute; bottom: 20px; left: 20px; width: 130px; height: 130px; background: rgba(255,255,255,0.12); border: 2px solid rgba(255,255,255,0.3); border-radius: 50%; pointer-events: auto; }
+  #joy-stick { position: absolute; top: 40px; left: 40px; width: 46px; height: 46px; background: rgba(255,255,255,0.6); border-radius: 50%; }
+  .action-btns { position: absolute; bottom: 25px; right: 20px; display: flex; gap: 15px; pointer-events: auto; }
+  .btn-circle { width: 68px; height: 68px; border-radius: 50%; font-size: 16px; font-weight: bold; color: #fff; border: 2px solid rgba(255,255,255,0.4); display: flex; align-items: center; justify-content: center; }
+  #btn-car { background: rgba(243, 156, 18, 0.75); }
+  #btn-rob { background: rgba(231, 76, 60, 0.75); }
 </style>
 </head>
 <body>
-<div id="setup">
-<h1>GTA 1&amp;2 經典俯視雙人版</h1>
-<div class="card">
-<div>1. 選這台裝置（調視野）：</div>
-<div class="row">
-<button class="dev on" id="dPhone" onclick="setDev('phone')">手機版 (近景)</button>
-<button class="dev" id="dTab" onclick="setDev('tablet')">平板版 (廣角)</button>
+
+<div id="lobby">
+  <h1>🚓 2D 街區雙人搶劫</h1>
+  <div class="box">
+    <div>你的房間代碼（房主給對方輸入）：</div>
+    <div id="my-id">產生中...</div>
+    <div class="status" id="host-status">等待連線中...</div>
+  </div>
+  <div class="box">
+    <div>加入好友房間（輸入 4 碼代碼）：</div>
+    <div style="margin-top:8px;">
+      <input type="text" id="join-id" maxlength="4" placeholder="例如 A1B2">
+      <button onclick="joinGame()">加入連線</button>
+    </div>
+    <div class="status" id="join-status"></div>
+  </div>
 </div>
-</div>
-<div class="card">
-<div>2. 你當房主（vivo X200）：</div>
-<div id="code">連線中...</div>
-<button class="btn green" onclick="copyLink()">複製表弟專用連結</button>
-<button class="btn" onclick="startGame()">先開局等表弟進來</button>
-<div class="hint" id="hint">小米平板點連結後改用 Chrome 橫向開啟。</div>
-</div>
-<div class="card">
-<div>3. 表弟加入（小米平板）：</div>
-<input id="joinIn" maxlength="4" placeholder="輸入4碼英文/數字">
-<button class="btn blue" onclick="joinRoom()">連線加入遊戲</button>
-</div>
-</div>
+
 <div id="hud">
-<div class="box" style="color:#fc0">狀態: <span id="st">徒步</span> | 血量: <span id="hp">100</span></div>
-<div class="box" style="color:#0f0"><span id="net">待機中</span></div>
+  <div id="score-p1" style="color:#3498db;">P1 (藍): $0</div>
+  <div id="score-p2" style="color:#e74c3c;">P2 (紅): $0</div>
 </div>
-<canvas id="cv"></canvas>
-<div id="ctrls">
-<div id="joy"><div id="stick"></div></div>
-<div id="acts">
-<div class="act" id="carBtn">上/下車</div>
-<div class="act" id="shootBtn">開火</div>
+
+<canvas id="gameCanvas"></canvas>
+
+<div id="controls">
+  <div id="joy-zone"><div id="joy-stick"></div></div>
+  <div class="action-btns">
+    <div class="btn-circle" id="btn-car">上/下車</div>
+    <div class="btn-circle" id="btn-rob">搶劫/射擊</div>
+  </div>
 </div>
-</div>
+
 <script>
-const cv = document.getElementById('cv');
-const ctx = cv.getContext('2d');
-const setup = document.getElementById('setup');
-const hud = document.getElementById('hud');
-const ctrls = document.getElementById('ctrls');
-const dPhone = document.getElementById('dPhone');
-const dTab = document.getElementById('dTab');
-const code = document.getElementById('code');
-const hint = document.getElementById('hint');
-const joinIn = document.getElementById('joinIn');
-const st = document.getElementById('st');
-const hp = document.getElementById('hp');
-const net = document.getElementById('net');
-const joy = document.getElementById('joy');
-const stick = document.getElementById('stick');
-const carBtn = document.getElementById('carBtn');
-const shootBtn = document.getElementById('shootBtn');
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
+let W = canvas.width = window.innerWidth;
+let H = canvas.height = window.innerHeight;
+window.addEventListener('resize', () => { W = canvas.width = window.innerWidth; H = canvas.height = window.innerHeight; });
 
-let W = 0, H = 0, zoom = 0.95, started = false;
-function fit() { W = cv.width = innerWidth; H = cv.height = innerHeight; }
-addEventListener('resize', fit);
-fit();
+// 產生 4 碼短 ID 方便平板與手機輸入
+const shortId = Math.random().toString(36).substring(2, 6).toUpperCase();
+const peer = new Peer('GTA2D-' + shortId);
+let conn = null;
+let isHost = true;
+let gameStarted = false;
 
-function setDev(t) {
-  dPhone.classList.toggle('on', t === 'phone');
-  dTab.classList.toggle('on', t === 'tablet');
-  zoom = t === 'tablet' ? 1.25 : 0.95;
+peer.on('open', () => { document.getElementById('my-id').innerText = shortId; });
+peer.on('connection', (c) => {
+  conn = c; isHost = true;
+  setupConnection();
+});
+
+function joinGame() {
+  const target = document.getElementById('join-id').value.trim().toUpperCase();
+  if (target.length !== 4) return;
+  document.getElementById('join-status').innerText = '連線中...';
+  conn = peer.connect('GTA2D-' + target);
+  isHost = false;
+  setupConnection();
 }
 
-const MAP = 2400, BLK = 400, RD = 140;
-const me = { x: 330, y: 330, a: 0, hp: 100, car: null, c: '#fc0' };
-const op = { on: false, x: 380, y: 330, a: 0, hp: 100, car: null, c: '#0af' };
-const cols = ['#e74c3c', '#3498db', '#2ecc71', '#f1c40f', '#9b59b6', '#ecf0f1'];
-const cars = Array.from({ length: 18 }, (_, i) => ({
-  id: i, x: (i % 5) * BLK + 70, y: Math.floor(i / 4) * BLK + 70,
-  a: (i % 4) * Math.PI / 2, sp: 0, max: 7 + (i % 3), c: cols[i % cols.length], d: null
-}));
-const bullets = [];
-const myId = Math.random().toString(36).slice(2, 6).toUpperCase();
-let conn = null, host = true, peer = null;
-
-function initPeer() {
-  if (typeof Peer === 'undefined') { code.innerText = '單機可用'; return; }
-  peer = new Peer('GTA2D-' + myId);
-  peer.on('open', () => { code.innerText = myId; });
-  peer.on('error', e => { net.innerText = '錯誤:' + e.type; });
-  peer.on('connection', c => { conn = c; host = true; bindConn(); });
-}
-initPeer();
-
-const qRoom = new URLSearchParams(location.search).get('room');
-if (qRoom) {
-  joinIn.value = qRoom.toUpperCase().slice(0, 4);
-  hint.innerText = '已帶入房號 ' + joinIn.value + '，點「平板版 (廣角)」再按「連線加入遊戲」。';
-}
-
-function copyLink() {
-  const u = new URL(location.href);
-  u.searchParams.set('room', myId);
-  const s = u.toString();
-  if (navigator.clipboard) {
-    navigator.clipboard.writeText(s)
-      .then(() => { hint.innerText = '已複製，直接貼到 Messenger。'; })
-      .catch(() => prompt('長按複製連結：', s));
-  } else {
-    prompt('長按複製連結：', s);
-  }
-}
-
-function bindConn() {
-  conn.on('open', () => { op.on = true; net.innerText = '已連線(雙人)'; });
-  conn.on('close', () => { op.on = false; net.innerText = '對方已斷線'; });
-  conn.on('data', m => {
-    if (m.t === 's') {
-      op.on = true;
-      Object.assign(op, m.p);
-      if (!host && m.cars) m.cars.forEach((c, i) => { if (cars[i] && cars[i].d !== 'me') Object.assign(cars[i], c); });
-      if (host && m.mc && cars[m.mc.id]) Object.assign(cars[m.mc.id], m.mc);
-    } else if (m.t === 'b') {
-      bullets.push(m.b);
+function setupConnection() {
+  conn.on('open', () => {
+    document.getElementById('lobby').style.display = 'none';
+    document.getElementById('controls').style.display = 'block';
+    gameStarted = true;
+    requestAnimationFrame(gameLoop);
+  });
+  conn.on('data', (data) => {
+    if (isHost) {
+      remoteInput = data;
+    } else {
+      state = data;
     }
   });
 }
 
-function joinRoom() {
-  const id = joinIn.value.trim().toUpperCase();
-  if (id.length !== 4) return alert('請輸入 4 碼代碼');
-  if (!peer) return alert('連線元件未載入，先按「先開局等表弟進來」');
-  host = false; me.c = '#0af'; op.c = '#fc0'; net.innerText = '連線中...';
-  conn = peer.connect('GTA2D-' + id);
-  bindConn();
-  startGame();
-}
+// 遊戲世界狀態（地圖大小 1600x1600）
+const MAP_SIZE = 1600;
+let state = {
+  p1: { x: 400, y: 400, angle: 0, money: 0, inCar: -1, color: '#3498db' },
+  p2: { x: 460, y: 400, angle: 0, money: 0, inCar: -1, color: '#e74c3c' },
+  cars: [
+    { x: 500, y: 350, angle: 0, speed: 0, color: '#f1c40f', driver: -1 },
+    { x: 900, y: 800, angle: 1.5, speed: 0, color: '#9b59b6', driver: -1 },
+    { x: 1200, y: 400, angle: 3.1, speed: 0, color: '#1abc9c', driver: -1 }
+  ],
+  banks: [
+    { x: 300, y: 300, w: 120, h: 120, cash: 500, name: '便利商店' },
+    { x: 1100, y: 1100, w: 160, h: 160, cash: 1500, name: '中央銀行' }
+  ],
+  bullets: []
+};
 
-function startGame() {
-  if (net.innerText === '待機中') net.innerText = '房號 ' + myId;
-  setup.style.display = 'none';
-  hud.style.display = 'flex';
-  ctrls.style.display = 'block';
-  if (!started) { started = true; requestAnimationFrame(loop); }
-}
+let localInput = { dx: 0, dy: 0, carBtn: false, robBtn: false };
+let remoteInput = { dx: 0, dy: 0, carBtn: false, robBtn: false };
 
-let jv = { x: 0, y: 0 };
-function moveJoy(t) {
-  if (!t) return;
-  const r = joy.getBoundingClientRect();
-  let dx = t.clientX - (r.left + r.width / 2);
-  let dy = t.clientY - (r.top + r.height / 2);
-  const d = Math.hypot(dx, dy);
-  if (d > 40) { dx = dx / d * 40; dy = dy / d * 40; }
-  stick.style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
-  jv = { x: dx / 40, y: dy / 40 };
-}
-joy.addEventListener('touchstart', e => { e.preventDefault(); moveJoy(e.targetTouches[0]); });
-joy.addEventListener('touchmove', e => { e.preventDefault(); moveJoy(e.targetTouches[0]); });
-joy.addEventListener('touchend', () => { stick.style.transform = 'translate(0,0)'; jv = { x: 0, y: 0 }; });
+// 虛擬搖桿控制
+const joyZone = document.getElementById('joy-zone');
+const joyStick = document.getElementById('joy-stick');
+let joyActive = false, joyOrigin = { x: 0, y: 0 };
 
-carBtn.addEventListener('touchstart', e => {
+joyZone.addEventListener('touchstart', (e) => {
   e.preventDefault();
-  if (me.car !== null) {
-    const c = cars[me.car];
-    c.d = null;
-    me.x = c.x - Math.sin(c.a) * 35;
-    me.y = c.y + Math.cos(c.a) * 35;
-    me.car = null;
-    st.innerText = '徒步';
-  } else {
-    for (const c of cars) {
-      if (Math.hypot(me.x - c.x, me.y - c.y) < 55 && !c.d) {
-        me.car = c.id;
-        c.d = 'me';
-        st.innerText = '駕駛中';
-        break;
-      }
-    }
-  }
+  const t = e.changedTouches[0];
+  const rect = joyZone.getBoundingClientRect();
+  joyOrigin = { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
+  joyActive = true;
+  updateJoy(t.clientX, t.clientY);
+});
+joyZone.addEventListener('touchmove', (e) => {
+  e.preventDefault();
+  if (!joyActive) return;
+  updateJoy(e.changedTouches[0].clientX, e.changedTouches[0].clientY);
+});
+joyZone.addEventListener('touchend', () => {
+  joyActive = false;
+  joyStick.style.transform = `translate(0px, 0px)`;
+  localInput.dx = 0; localInput.dy = 0;
 });
 
-shootBtn.addEventListener('touchstart', e => {
-  e.preventDefault();
-  const b = { x: me.x + Math.cos(me.a) * 20, y: me.y + Math.sin(me.a) * 20, vx: Math.cos(me.a) * 14, vy: Math.sin(me.a) * 14, l: 50, o: 'me' };
-  bullets.push(b);
-  if (conn && conn.open) conn.send({ t: 'b', b: { ...b, o: 'op' } });
-});
-
-function hitWall(x, y, r) {
-  if (x < r || y < r || x > MAP - r || y > MAP - r) return true;
-  return (x % BLK) > RD + r && (y % BLK) > RD + r;
+function updateJoy(cx, cy) {
+  let dx = cx - joyOrigin.x, dy = cy - joyOrigin.y;
+  const dist = Math.hypot(dx, dy);
+  const max = 42;
+  if (dist > max) { dx = (dx / dist) * max; dy = (dy / dist) * max; }
+  joyStick.style.transform = `translate(${dx}px, ${dy}px)`;
+  localInput.dx = dx / max; localInput.dy = dy / max;
 }
 
-function tick() {
-  const m = Math.hypot(jv.x, jv.y);
-  if (me.car !== null) {
-    const c = cars[me.car];
-    if (m > 0.1) {
-      let df = Math.atan2(jv.y, jv.x) - c.a;
-      while (df < -Math.PI) df += Math.PI * 2;
-      while (df > Math.PI) df -= Math.PI * 2;
-      c.a += df * 0.12;
-      c.sp = Math.min(c.sp + 0.35, c.max * m);
+document.getElementById('btn-car').addEventListener('touchstart', (e) => { e.preventDefault(); localInput.carBtn = true; });
+document.getElementById('btn-rob').addEventListener('touchstart', (e) => { e.preventDefault(); localInput.robBtn = true; });
+
+function updatePlayer(p, pIndex, input) {
+  // 上下車切換
+  if (input.carBtn) {
+    input.carBtn = false;
+    if (p.inCar !== -1) {
+      state.cars[p.inCar].driver = -1;
+      p.x += 45;
+      p.inCar = -1;
     } else {
-      c.sp *= 0.92;
-    }
-    const nx = c.x + Math.cos(c.a) * c.sp;
-    const ny = c.y + Math.sin(c.a) * c.sp;
-    if (!hitWall(nx, ny, 20)) { c.x = nx; c.y = ny; } else { c.sp = -c.sp * 0.4; }
-    me.x = c.x; me.y = c.y; me.a = c.a;
-  } else if (m > 0.1) {
-    me.a = Math.atan2(jv.y, jv.x);
-    const nx = me.x + Math.cos(me.a) * 3.5 * m;
-    const ny = me.y + Math.sin(me.a) * 3.5 * m;
-    if (!hitWall(nx, ny, 12)) { me.x = nx; me.y = ny; }
-  }
-  for (let i = bullets.length - 1; i >= 0; i--) {
-    const b = bullets[i];
-    b.x += b.vx; b.y += b.vy; b.l--;
-    if (hitWall(b.x, b.y, 3) || b.l <= 0) { bullets.splice(i, 1); continue; }
-    if (b.o === 'op' && Math.hypot(b.x - me.x, b.y - me.y) < 18) {
-      me.hp = Math.max(0, me.hp - 10);
-      bullets.splice(i, 1);      if (!me.hp) { me.hp = 100; me.x = 330; me.y = 330; me.car = null; st.innerText = '徒步'; }
-      hp.innerText = me.hp;
+      state.cars.forEach((c, idx) => {
+        if (c.driver === -1 && Math.hypot(p.x - c.x, p.y - c.y) < 60) {
+          c.driver = pIndex;
+          p.inCar = idx;
+        }
+      });
     }
   }
-  if (conn && conn.open) {
-    const p = { t: 's', p: { x: me.x, y: me.y, a: me.a, hp: me.hp, car: me.car } };
-    if (host) p.cars = cars; else if (me.car !== null) p.mc = cars[me.car];
-    conn.send(p);
+
+  // 搶劫與射擊
+  if (input.robBtn) {
+    input.robBtn = false;
+    let robbed = false;
+    state.banks.forEach(b => {
+      if (b.cash > 0 && Math.hypot(p.x - (b.x + b.w/2), p.y - (b.y + b.h/2)) < 120) {
+        p.money += b.cash;
+        b.cash = 0;
+        robbed = true;
+        setTimeout(() => { b.cash = b.name === '中央銀行' ? 1500 : 500; }, 10000);
+      }
+    });
+    if (!robbed) {
+      state.bullets.push({ x: p.x, y: p.y, vx: Math.cos(p.angle) * 12, vy: Math.sin(p.angle) * 12, owner: pIndex, life: 40 });
+    }
+  }
+
+  // 移動邏輯
+  if (p.inCar !== -1) {
+    const c = state.cars[p.inCar];
+    if (Math.hypot(input.dx, input.dy) > 0.1) {
+      c.angle = Math.atan2(input.dy, input.dx);
+      c.speed = Math.min(c.speed + 0.4, 9);
+    } else {
+      c.speed *= 0.92;
+    }
+    c.x = Math.max(30, Math.min(MAP_SIZE - 30, c.x + Math.cos(c.angle) * c.speed));
+    c.y = Math.max(30, Math.min(MAP_SIZE - 30, c.y + Math.sin(c.angle) * c.speed));
+    p.x = c.x; p.y = c.y; p.angle = c.angle;
+  } else {
+    if (Math.hypot(input.dx, input.dy) > 0.1) {
+      p.angle = Math.atan2(input.dy, input.dx);
+      p.x = Math.max(20, Math.min(MAP_SIZE - 20, p.x + input.dx * 4.5));
+      p.y = Math.max(20, Math.min(MAP_SIZE - 20, p.y + input.dy * 4.5));
+    }
   }
 }
 
-function drawP(p) {
-  if (p.car !== null) return;
-  ctx.save();
-  ctx.translate(p.x, p.y);
-  ctx.rotate(p.a);
-  ctx.fillStyle = p.c;
-  ctx.beginPath();
-  ctx.arc(0, 0, 11, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.fillStyle = '#000';
-  ctx.fillRect(4, -3, 10, 6);
-  ctx.restore();
+function gameLoop() {
+  if (!gameStarted) return;
+
+  if (isHost) {
+    updatePlayer(state.p1, 1, localInput);
+    updatePlayer(state.p2, 2, remoteInput);
+    remoteInput.carBtn = false; remoteInput.robBtn = false;
+
+    // 子彈更新與搶錢判定
+    state.bullets.forEach((b, i) => {
+      b.x += b.vx; b.y += b.vy; b.life--;
+      const target = b.owner === 1 ? state.p2 : state.p1;
+      const shooter = b.owner === 1 ? state.p1 : state.p2;
+      if (Math.hypot(b.x - target.x, b.y - target.y) < 25 && target.money > 0) {
+        const steal = Math.min(200, target.money);
+        target.money -= steal;
+        shooter.money += steal;
+        b.life = 0;
+      }
+    });
+    state.bullets = state.bullets.filter(b => b.life > 0);
+    if (conn && conn.open) conn.send(state);
+  } else {
+    if (conn && conn.open) {
+      conn.send(localInput);
+      localInput.carBtn = false; localInput.robBtn = false;
+    }
+  }
+
+  render();
+  requestAnimationFrame(gameLoop);
 }
 
 function render() {
-  ctx.fillStyle = '#2c2c2c';
-  ctx.fillRect(0, 0, W, H);
-  ctx.save();
-  ctx.translate(W / 2, H / 2);
-  ctx.scale(zoom, zoom);
-  ctx.translate(-me.x, -me.y);
-  for (let x = 0; x < MAP; x += BLK) {
-    for (let y = 0; y < MAP; y += BLK) {
-      ctx.strokeStyle = '#555';
-      ctx.lineWidth = 2;
-      ctx.setLineDash([12, 12]);
-      ctx.strokeRect(x + RD / 2, y + RD / 2, BLK, BLK);
-      ctx.setLineDash([]);
-      const bx = x + RD, by = y + RD, bs = BLK - RD;
-      ctx.fillStyle = '#1a1a1a';
-      ctx.fillRect(bx + 10, by + 10, bs, bs);
-      ctx.fillStyle = '#4a5568';
-      ctx.fillRect(bx, by, bs, bs);
-      ctx.strokeStyle = '#718096';
-      ctx.lineWidth = 4;
-      ctx.strokeRect(bx + 6, by + 6, bs - 12, bs - 12);
-    }
-  }
-  for (const c of cars) {
-    ctx.save();
-    ctx.translate(c.x, c.y);
-    ctx.rotate(c.a);
-    ctx.fillStyle = c.c;
-    ctx.fillRect(-22, -12, 44, 24);
-    ctx.fillStyle = '#111';
-    ctx.fillRect(2, -9, 10, 18);
-    ctx.fillStyle = '#ffa';
-    ctx.fillRect(19, -10, 3, 5);
-    ctx.fillRect(19, 5, 3, 5);
-    ctx.restore();
-  }
-  drawP(me);
-  if (op.on) drawP(op);
-  ctx.fillStyle = '#ffeb3b';
-  for (const b of bullets) {
-    ctx.beginPath();
-    ctx.arc(b.x, b.y, 4, 0, Math.PI * 2);
-    ctx.fill();
-  }
-  ctx.restore();
-}
+  document.getElementById('score-p1').innerText = `P1 (藍): $${state.p1.money}`;
+  document.getElementById('score-p2').innerText = `P2 (紅): $${state.p2.money}`;
 
-function loop() {
-  tick();
-  render();
-  requestAnimationFrame(loop);
-}
-</script>
-</body>
-</html>
+  const me = isHost ? state.p1 : state.p2;
+  const camX = me.x - W / 2;
+  const camY = me.y - H / 2;
+
+  ctx.clearRect(0, 0, W, H);
+  ctx.save();
+  ctx.translate(-camX, -camY);
+
+  // 繪製街區道路網格
+  ctx.fillStyle = '#34495e';
+  
 
       

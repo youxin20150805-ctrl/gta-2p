@@ -1,239 +1,215 @@
 <!DOCTYPE html>
 <html lang="zh-TW">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>GTA 2D 雙人安卓連線版</title>
-    <script src="https://jsdelivr.net"></script>
-    <style>
-        * { box-sizing: border-box; user-select: none; -webkit-user-select: none; margin: 0; padding: 0; }
-        body { background: #111; color: #fff; font-family: sans-serif; overflow: hidden; touch-action: none; }
-        #setup-screen {
-            position: fixed; inset: 0; background: #1a1a1a; z-index: 100;
-            display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px;
-            overflow-y: auto;
-        }
-        h1 { color: #ffcc00; margin-bottom: 10px; font-size: 22px; text-shadow: 2px 2px #000; text-align: center; }
-        .card { background: #2a2a2a; padding: 14px; border-radius: 10px; width: 100%; max-width: 400px; margin-bottom: 12px; }
-        .btn {
-            background: #ffcc00; color: #000; border: none; padding: 12px 16px; font-size: 16px;
-            font-weight: bold; border-radius: 8px; width: 100%; margin-top: 10px; cursor: pointer;
-        }
-        .btn:active { background: #e6b800; }
-        .btn-blue { background: #00aaff; color: #fff; }
-        .btn-green { background: #2ecc71; color: #000; }
-        input {
-            width: 100%; padding: 12px; font-size: 18px; border-radius: 8px; border: 2px solid #555;
-            background: #000; color: #0f0; text-align: center; margin-top: 8px; text-transform: uppercase;
-        }
-        #my-id-display { font-size: 26px; color: #0f0; font-weight: bold; text-align: center; letter-spacing: 3px; margin: 8px 0; }
-        .device-select { display: flex; gap: 10px; margin-top: 10px; }
-        .device-btn { flex: 1; padding: 10px; background: #444; color: #fff; border: 2px solid transparent; border-radius: 8px; }
-        .device-btn.active { border-color: #ffcc00; background: #554400; }
-        .hint { font-size: 12px; color: #bbb; margin-top: 8px; line-height: 1.4; }
-        #game-canvas { display: block; width: 100vw; height: 100vh; }
-        #hud { position: fixed; top: 10px; left: 10px; right: 10px; display: flex; justify-content: space-between; gap: 8px; pointer-events: none; font-weight: bold; font-size: 14px; text-shadow: 1px 1px 2px #000; }
-        .hud-box { background: rgba(0,0,0,0.65); padding: 6px 10px; border-radius: 6px; border: 1px solid #444; }
-        #joy-zone { position: fixed; bottom: 20px; left: 20px; width: 130px; height: 130px; background: rgba(255,255,255,0.15); border-radius: 50%; border: 2px solid rgba(255,255,255,0.3); }
-        #joy-stick { position: absolute; top: 40px; left: 40px; width: 50px; height: 50px; background: rgba(255,204,0,0.85); border-radius: 50%; }
-        #action-btns { position: fixed; bottom: 25px; right: 25px; display: flex; gap: 15px; }
-        .act-btn {
-            width: 68px; height: 68px; border-radius: 50%; border: 3px solid #fff; font-weight: bold;
-            font-size: 14px; color: #fff; display: flex; align-items: center; justify-content: center;
-            box-shadow: 0 4px 8px rgba(0,0,0,0.5);
-        }
-        #btn-car { background: rgba(0, 170, 255, 0.75); }
-        #btn-shoot { background: rgba(255, 50, 50, 0.75); }
-        .act-btn:active { transform: scale(0.92); }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>GTA 2D 雙人安卓連線版</title>
+<script src="https://jsdelivr.net"></script>
+<style>
+*{box-sizing:border-box;user-select:none;-webkit-user-select:none;margin:0;padding:0}
+body{background:#111;color:#fff;font-family:sans-serif;overflow:hidden;touch-action:none}
+#setup{position:fixed;inset:0;background:#1a1a1a;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;overflow-y:auto}
+h1{color:#fc0;margin-bottom:10px;font-size:21px;text-align:center}
+.card{background:#2a2a2a;padding:12px;border-radius:10px;width:100%;max-width:390px;margin-bottom:10px}
+.row{display:flex;gap:8px;margin-top:8px}
+.dev{flex:1;padding:10px;background:#444;color:#fff;border:2px solid transparent;border-radius:8px}
+.dev.on{border-color:#fc0;background:#540}
+.btn{background:#fc0;color:#000;border:0;padding:11px;font-size:15px;font-weight:700;border-radius:8px;width:100%;margin-top:8px}
+.blue{background:#0af;color:#fff}
+.green{background:#2ecc71;color:#000}
+input{width:100%;padding:10px;font-size:18px;border-radius:8px;border:2px solid #555;background:#000;color:#0f0;text-align:center;margin-top:8px;text-transform:uppercase}
+#code{font-size:25px;color:#0f0;font-weight:700;text-align:center;letter-spacing:3px;margin:6px 0}
+.hint{font-size:12px;color:#bbb;margin-top:6px;line-height:1.4}
+canvas{display:block;width:100vw;height:100vh}
+#hud{position:fixed;top:10px;left:10px;right:10px;display:none;justify-content:space-between;gap:8px;pointer-events:none;font-weight:700;font-size:14px}
+.box{background:rgba(0,0,0,.65);padding:6px 10px;border-radius:6px;border:1px solid #444}
+#ctrls{display:none}
+#joy{position:fixed;bottom:20px;left:20px;width:130px;height:130px;background:rgba(255,255,255,.15);border-radius:50%;border:2px solid rgba(255,255,255,.3)}
+#stick{position:absolute;top:40px;left:40px;width:50px;height:50px;background:rgba(255,204,0,.85);border-radius:50%}
+#acts{position:fixed;bottom:25px;right:25px;display:flex;gap:14px}
+.act{width:68px;height:68px;border-radius:50%;border:3px solid #fff;font-weight:700;font-size:14px;color:#fff;display:flex;align-items:center;justify-content:center}
+#carBtn{background:rgba(0,170,255,.75)}
+#shootBtn{background:rgba(255,50,50,.75)}
+</style>
 </head>
 <body>
-
-<div id="setup-screen">
-    <h1>GTA 1&2 經典俯視雙人版</h1>
-    <div class="card">
-        <div>1. 選這台安卓裝置（調視野）：</div>
-        <div class="device-select">
-            <button class="device-btn active" id="dev-phone" onclick="setDevice('phone')">手機版 (近景)</button>
-            <button class="device-btn" id="dev-tablet" onclick="setDevice('tablet')">平板版 (廣角)</button>
-        </div>
-    </div>
-    <div class="card">
-        <div>2. 你當房主（複製邀請連結貼到 Messenger）：</div>
-        <div id="my-id-display">連線中...</div>
-        <button class="btn btn-green" onclick="copyInviteLink()">複製表弟專用連結</button>
-        <button class="btn" onclick="startSoloOrHost()">先開局等表弟進來</button>
-        <div class="hint" id="copy-hint">表弟點連結後會自動帶入房號，建議用 Chrome 開啟比較不會卡。</div>
-    </div>
-    <div class="card">
-        <div>3. 表弟加入（若沒自動帶入再手動填）：</div>
-        <input type="text" id="join-id-input" maxlength="4" placeholder="輸入4碼英文/數字">
-        <button class="btn btn-blue" onclick="joinGame()">連線加入遊戲</button>
-    </div>
+<div id="setup">
+<h1>GTA 1&amp;2 經典俯視雙人版</h1>
+<div class="card">
+<div>1. 選這台裝置（調視野）：</div>
+<div class="row">
+<button class="dev on" id="dPhone" onclick="setDev('phone')">手機版 (近景)</button>
+<button class="dev" id="dTab" onclick="setDev('tablet')">平板版 (廣角)</button>
 </div>
-
-<div id="hud" style="display:none;">
-    <div class="hud-box" style="color:#ffcc00;">狀態: <span id="p-status">徒步</span> | 血量: <span id="p-hp">100</span></div>
-    <div class="hud-box" style="color:#0f0;"><span id="net-status">待機中</span></div>
 </div>
-
-<canvas id="game-canvas"></canvas>
-
-<div id="controls" style="display:none;">
-    <div id="joy-zone"><div id="joy-stick"></div></div>
-    <div id="action-btns">
-        <div class="act-btn" id="btn-car">上/下車</div>
-        <div class="act-btn" id="btn-shoot">開火</div>
-    </div>
+<div class="card">
+<div>2. 你當房主：</div>
+<div id="code">連線中...</div>
+<button class="btn green" onclick="copyLink()">複製表弟專用連結</button>
+<button class="btn" onclick="startGame()">先開局等表弟進來</button>
+<div class="hint" id="hint">表弟點開後改用 Chrome 開啟最穩。</div>
 </div>
-
+<div class="card">
+<div>3. 表弟加入：</div>
+<input id="joinIn" maxlength="4" placeholder="輸入4碼英文/數字">
+<button class="btn blue" onclick="joinRoom()">連線加入遊戲</button>
+</div>
+</div>
+<div id="hud">
+<div class="box" style="color:#fc0">狀態: <span id="st">徒步</span> | 血量: <span id="hp">100</span></div>
+<div class="box" style="color:#0f0"><span id="net">待機中</span></div>
+</div>
+<canvas id="cv"></canvas>
+<div id="ctrls">
+<div id="joy"><div id="stick"></div></div>
+<div id="acts">
+<div class="act" id="carBtn">上/下車</div>
+<div class="act" id="shootBtn">開火</div>
+</div>
+</div>
 <script>
-const canvas = document.getElementById('game-canvas');
-const ctx = canvas.getContext('2d');
-let width, height;
-let cameraZoom = 0.95;
-
-function resize() {
-    width = canvas.width = window.innerWidth;
-    height = canvas.height = window.innerHeight;
+const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+let W = 0, H = 0, zoom = 0.95, started = false;
+function fit() { W = cv.width = innerWidth; H = cv.height = innerHeight; }
+addEventListener('resize', fit); fit();
+function setDev(t) {
+  dPhone.classList.toggle('on', t === 'phone');
+  dTab.classList.toggle('on', t === 'tablet');
+  zoom = t === 'tablet' ? 1.25 : 0.95;
 }
-window.addEventListener('resize', resize);
-resize();
-
-function setDevice(type) {
-    document.getElementById('dev-phone').classList.toggle('active', type === 'phone');
-    document.getElementById('dev-tablet').classList.toggle('active', type === 'tablet');
-    cameraZoom = (type === 'tablet') ? 1.25 : 0.95;
-}
-
-const MAP_SIZE = 2400;
-const BLOCK_SIZE = 400;
-const ROAD_WIDTH = 140;
-
-const me = { x: 330, y: 330, angle: 0, hp: 100, inCar: null, color: '#ffcc00' };
-const peerPlayer = { active: false, x: 380, y: 330, angle: 0, hp: 100, inCar: null, color: '#00aaff' };
-
-const cars = [];
-const carColors = ['#e74c3c', '#3498db', '#2ecc71', '#f1c40f', '#9b59b6', '#ecf0f1'];
-for (let i = 0; i < 18; i++) {
-    const gx = Math.floor(Math.random() * 5) * BLOCK_SIZE + 70;
-    const gy = Math.floor(Math.random() * 5) * BLOCK_SIZE + 70;
-    cars.push({
-        id: i, x: gx, y: gy, angle: Math.floor(Math.random() * 4) * Math.PI / 2,
-        speed: 0, maxSpeed: 7 + Math.random() * 2, color: carColors[i % carColors.length],
-        w: 44, h: 24, driver: null
-    });
-}
-
+const MAP = 2400, BLK = 400, RD = 140;
+const me = { x: 330, y: 330, a: 0, hp: 100, car: null, c: '#fc0' };
+const op = { on: false, x: 380, y: 330, a: 0, hp: 100, car: null, c: '#0af' };
+const cols = ['#e74c3c', '#3498db', '#2ecc71', '#f1c40f', '#9b59b6', '#ecf0f1'];
+const cars = Array.from({ length: 18 }, (_, i) => ({
+  id: i, x: (i % 5) * BLK + 70, y: Math.floor(i / 4) * BLK + 70,
+  a: (i % 4) * Math.PI / 2, sp: 0, max: 7 + (i % 3), c: cols[i % cols.length], d: null
+}));
 const bullets = [];
-const shortId = Math.random().toString(36).substring(2, 6).toUpperCase();
-const peer = new Peer('GTA2D-' + shortId);
-let conn = null;
-let isHost = true;
-let started = false;
-
-peer.on('open', () => {
-    document.getElementById('my-id-display').innerText = shortId;
-});
-
-peer.on('error', (err) => {
-    document.getElementById('net-status').innerText = '連線錯誤: ' + err.type;
-});
-
-peer.on('connection', (connection) => {
-    conn = connection;
-    isHost = true;
-    setupConnection();
-});
-
-const urlRoom = new URLSearchParams(window.location.search).get('room');
-if (urlRoom) {
-    document.getElementById('join-id-input').value = urlRoom.toUpperCase().slice(0, 4);
-    document.getElementById('copy-hint').innerText = '已自動帶入房號 ' + urlRoom.toUpperCase().slice(0, 4) + '，選好手機或平板後按「連線加入遊戲」。';
+const myId = Math.random().toString(36).slice(2, 6).toUpperCase();
+let conn = null, host = true, peer = null;
+function initPeer() {
+  if (typeof Peer === 'undefined') { code.innerText = '單機可用'; return; }
+  peer = new Peer('GTA2D-' + myId);
+  peer.on('open', () => { code.innerText = myId; });
+  peer.on('error', e => { net.innerText = '錯誤:' + e.type; });
+  peer.on('connection', c => { conn = c; host = true; bindConn(); });
 }
-
-function copyInviteLink() {
-    const url = new URL(window.location.href);
-    url.searchParams.set('room', shortId);
-    const inviteUrl = url.toString();
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(inviteUrl).then(() => {
-            document.getElementById('copy-hint').innerText = '已複製！直接貼到 Messenger 給表弟，然後按「先開局等表弟進來」。';
-        }).catch(() => {
-            prompt('長按複製這串連結貼到 Messenger：', inviteUrl);
-        });
-    } else {
-        prompt('長按複製這串連結貼到 Messenger：', inviteUrl);
+initPeer();
+const qRoom = new URLSearchParams(location.search).get('room');
+if (qRoom) {
+  joinIn.value = qRoom.toUpperCase().slice(0, 4);
+  hint.innerText = '已帶入房號 ' + joinIn.value + '，選好裝置後按「連線加入遊戲」。';
+}
+function copyLink() {
+  const u = new URL(location.href);
+  u.searchParams.set('room', myId);
+  const s = u.toString();
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(s).then(() => { hint.innerText = '已複製，直接貼到 Messenger。'; })
+      .catch(() => prompt('長按複製連結：', s));
+  } else prompt('長按複製連結：', s);
+}
+function bindConn() {
+  conn.on('open', () => { op.on = true; net.innerText = '已連線(雙人)'; });
+  conn.on('close', () => { op.on = false; net.innerText = '對方已斷線'; });
+  conn.on('data', m => {
+    if (m.t === 's') {
+      op.on = true; Object.assign(op, m.p);
+      if (!host && m.cars) m.cars.forEach((c, i) => { if (cars[i] && cars[i].d !== 'me') Object.assign(cars[i], c); });
+      if (host && m.mc && cars[m.mc.id]) Object.assign(cars[m.mc.id], m.mc);
+    } else if (m.t === 'b') bullets.push(m.b);
+  });
+}
+function joinRoom() {
+  const id = joinIn.value.trim().toUpperCase();
+  if (id.length !== 4) return alert('請輸入 4 碼代碼');
+  if (!peer) return alert('連線元件未載入，先按「先開局等表弟進來」');
+  host = false; me.c = '#0af'; op.c = '#fc0'; net.innerText = '連線中...';
+  conn = peer.connect('GTA2D-' + id); bindConn(); startGame();
+}
+function startGame() {
+  if (net.innerText === '待機中') net.innerText = '房號 ' + myId;
+  setup.style.display = 'none'; hud.style.display = 'flex'; ctrls.style.display = 'block';
+  if (!started) { started = true; requestAnimationFrame(loop); }
+}
+let jv = { x: 0, y: 0 };
+function moveJoy(t) {
+  if (!t) return;
+  const r = joy.getBoundingClientRect();
+  let dx = t.clientX - (r.left + r.width / 2), dy = t.clientY - (r.top + r.height / 2);
+  const d = Math.hypot(dx, dy);
+  if (d > 40) { dx = dx / d * 40; dy = dy / d * 40; }
+  stick.style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
+  jv = { x: dx / 40, y: dy / 40 };
+}
+joy.addEventListener('touchstart', e => { e.preventDefault(); moveJoy(e.targetTouches[0]); });
+joy.addEventListener('touchmove', e => { e.preventDefault(); moveJoy(e.targetTouches[0]); });
+joy.addEventListener('touchend', () => { stick.style.transform = 'translate(0,0)'; jv = { x: 0, y: 0 }; });
+carBtn.addEventListener('touchstart', e => {
+  e.preventDefault();
+  if (me.car !== null) {
+    const c = cars[me.car]; c.d = null;
+    me.x = c.x - Math.sin(c.a) * 35; me.y = c.y + Math.cos(c.a) * 35; me.car = null; st.innerText = '徒步';
+  } else {
+    for (const c of cars) {
+      if (Math.hypot(me.x - c.x, me.y - c.y) < 55 && !c.d) {
+        me.car = c.id; c.d = 'me'; st.innerText = '駕駛中'; break;
+      }
     }
+  }
+});
+shootBtn.addEventListener('touchstart', e => {
+  e.preventDefault();
+  const b = { x: me.x + Math.cos(me.a) * 20, y: me.y + Math.sin(me.a) * 20, vx: Math.cos(me.a) * 14, vy: Math.sin(me.a) * 14, l: 50, o: 'me' };
+  bullets.push(b);
+  if (conn && conn.open) conn.send({ t: 'b', b: { ...b, o: 'op' } });
+});
+function hitWall(x, y, r) {
+  if (x < r || y < r || x > MAP - r || y > MAP - r) return true;
+  return (x % BLK) > RD + r && (y % BLK) > RD + r;
 }
-
-function joinGame() {
-    const targetId = document.getElementById('join-id-input').value.trim().toUpperCase();
-    if (targetId.length !== 4) return alert('請輸入 4 碼代碼！');
-    isHost = false;
-    me.color = '#00aaff';
-    peerPlayer.color = '#ffcc00';
-    document.getElementById('net-status').innerText = '連線中...';
-    conn = peer.connect('GTA2D-' + targetId);
-    setupConnection();
-    enterGameScreen();
-}
-
-function startSoloOrHost() {
-    document.getElementById('net-status').innerText = '房號 ' + shortId + ' 等人中';
-    enterGameScreen();
-}
-
-function setupConnection() {
-    conn.on('open', () => {
-        peerPlayer.active = true;
-        document.getElementById('net-status').innerText = '已連線 (雙人)';
-    });
-    conn.on('close', () => {
-        peerPlayer.active = false;
-        document.getElementById('net-status').innerText = '對方已斷線';
-    });
-    conn.on('data', (data) => {
-        if (data.type === 'sync') {
-            peerPlayer.active = true;
-            peerPlayer.x = data.p.x;
-            peerPlayer.y = data.p.y;
-            peerPlayer.angle = data.p.angle;
-            peerPlayer.hp = data.p.hp;
-            peerPlayer.inCar = data.p.inCar;
-            if (!isHost && data.cars) {
-                data.cars.forEach((c, idx) => {
-                    if (cars[idx] && cars[idx].driver !== 'me') {
-                        Object.assign(cars[idx], c);
-                    }
-                });
-            }
-            if (isHost && data.myCar) {
-                const c = cars[data.myCar.id];
-                if (c) Object.assign(c, data.myCar);
-            }
-        } else if (data.type === 'shoot') {
-            bullets.push(data.b);
-        }
-    });
-}
-
-function enterGameScreen() {
-    document.getElementById('setup-screen').style.display = 'none';
-    document.getElementById('hud').style.display = 'flex';
-    document.getElementById('controls').style.display = 'block';
-    if (!started) {
-        started = true;
-        requestAnimationFrame(gameLoop);
+function tick() {
+  const m = Math.hypot(jv.x, jv.y);
+  if (me.car !== null) {
+    const c = cars[me.car];
+    if (m > 0.1) {
+      let df = Math.atan2(jv.y, jv.x) - c.a;
+      while (df < -Math.PI) df += Math.PI * 2;
+      while (df > Math.PI) df -= Math.PI * 2;
+      c.a += df * 0.12; c.sp = Math.min(c.sp + 0.35, c.max * m);
+    } else c.sp *= 0.92;
+    const nx = c.x + Math.cos(c.a) * c.sp, ny = c.y + Math.sin(c.a) * c.sp;
+    if (!hitWall(nx, ny, 20)) { c.x = nx; c.y = ny; } else c.sp = -c.sp * 0.4;
+    me.x = c.x; me.y = c.y; me.a = c.a;
+  } else if (m > 0.1) {
+    me.a = Math.atan2(jv.y, jv.x);
+    const nx = me.x + Math.cos(me.a) * 3.5 * m, ny = me.y + Math.sin(me.a) * 3.5 * m;
+    if (!hitWall(nx, ny, 12)) { me.x = nx; me.y = ny; }
+  }
+  for (let i = bullets.length - 1; i >= 0; i--) {
+    const b = bullets[i]; b.x += b.vx; b.y += b.vy; b.l--;
+    if (hitWall(b.x, b.y, 3) || b.l <= 0) { bullets.splice(i, 1); continue; }
+    if (b.o === 'op' && Math.hypot(b.x - me.x, b.y - me.y) < 18) {
+      me.hp = Math.max(0, me.hp - 10); bullets.splice(i, 1);
+      if (!me.hp) { me.hp = 100; me.x = 330; me.y = 330; me.car = null; st.innerText = '徒步'; }
+      hp.innerText = me.hp;
     }
+  }
+  if (conn && conn.open) {
+    const p = { t: 's', p: { x: me.x, y: me.y, a: me.a, hp: me.hp, car: me.car } };
+    if (host) p.cars = cars; else if (me.car !== null) p.mc = cars[me.car];
+    conn.send(p);
+  }
 }
-
-let joyVec = { x: 0, y: 0 };
-const joyZone = document.getElementById('joy-zone');
-const joyStick = document.getElementById('joy-stick');
-
-function updateJoy(touch) {
-    if (!touch) return;
-    const rect = joyZone.getBoundingClientRect();
-    const cx = rect.left + rect.width / 2;
-    const cy = rect.top + rect.height / 2;
+function drawP(p) {
+  if (p.car !== null) return;
+  ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.a);
+  ctx.fillStyle = p.c; ctx.beginPath(); ctx.arc(0, 0, 11, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#000'; ctx.fillRect(4, -3, 10, 6); ctx.restore();
+}
+function render() {
+  ctx.fillStyle = '#2c2c2c'; ctx.fillRect(0, 0, W, H);
+  ctx.save(); ctx.translate(W / 2, H / 2); ctx.scale(zoom, zoom); ctx.translate(-me.x, -me.y);
+  for (let x = 0; x < MAP; x += BLK) for (let y = 0; y < MAP; y += BLK) {
+      
